@@ -12,44 +12,22 @@ flag	description
 174	Rykard
 175	Mohg
 176	Malenia
-197	Rennala
 250330	Twin Maiden Husks
 290000	Enia Shop
 400001	talk to Melina after killing Morgott
 400072	Talk to Tanith
 400130	Kill albinauric disguised as pot (or, talk to him)
 400696	Kill Queelign in church of the crusade
-510010	Godrick
-510040	Morgott
+# 510070 (Hoarah Loux) and 510460 (Messmer) stay hand-pinned on purpose: both are 2-phase legacy
+# fights whose reward flag's defeat-flag healthbar entry names only phase 1 (BOSS_HEALTHBARS has
+# no phase-2 row for these two the way it does for e.g. the throne-room rematch's DLC counterpart),
+# so the _BOSS_NAMES join would label the check after the wrong/incomplete half of the fight.
+# Checked against BOSS_HEALTHBARS 2026-07-25.
 510070	Hoarah Loux
-510080	Astel
-510110	Fortissax
-510120	Mohg
-510150	Placidusax
-510160	Maliketh
-510190	Loretta (real)
-510200	Malenia
-510220	Rykard
-510230	Elden Beast
-510250	Sewer Mohg
-510260	Makkar
 510300	Starscourge Radahn
 510310	Fire Giant
-510330	Regal Ancestor Spirit
-510400	Divine Beast Dancing Lion
-510430	Promised Consort Radahn
-510440	Hippo
 510460	Messmer
-510480	Putrescent Knight
-510550	Metyr
-510560	Midra
-510600	Romina
 510620	Scadutree Avatar
-510630	BAYLE
-510640	Gaius
-510800	Leonine Misbegotten, Castle Morne Boss
-510900	Rellana
-520770	Lamenter, boss of Gaol
 530110	Agheel
 530810	Dancer of Ranah
 530820	Blackgaol Knight

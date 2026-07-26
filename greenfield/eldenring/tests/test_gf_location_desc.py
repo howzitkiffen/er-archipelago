@@ -184,6 +184,67 @@ def test_cross_region_grace_guard():
                        check_region=HUB, grace_region=gr, hub_region=HUB) == "around Mystery Grace"
 
 
+_BRL = _find_up(os.path.join("greenfield", "eldenring", "boss_reward_lots.py"))
+_HB = _find_up(os.path.join("greenfield", "eldenring", "boss_healthbars.py"))
+if _BRL is None or _HB is None:
+    pytest.skip("boss_reward_lots.py / boss_healthbars.py not found -- source-tree tool test",
+                allow_module_level=True)
+def _load_at(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+_brl = _load_at(_BRL, "boss_reward_lots")
+_hb = _load_at(_HB, "boss_healthbars")
+
+
+def _boss_names_join():
+    """Mirrors gen_data.py's _boss_names_join(): drop-flag -> boss name, via BOSS_REWARD_DEFEAT
+    (drop flag -> defeat flag) joined against BOSS_HEALTHBARS (defeat flag -> ..., name)."""
+    out = {}
+    for drop_fl, defeat_fl in _brl.BOSS_REWARD_DEFEAT.items():
+        entry = _hb.BOSS_HEALTHBARS.get(defeat_fl)
+        if entry:
+            out[drop_fl] = entry[3]
+    return out
+
+
+def test_boss_names_join_known_bosses():
+    join = _boss_names_join()
+    # a handful of single-phase legacy dungeon bosses -> their full healthbar title
+    assert join[510010] == "Godrick the Grafted"
+    assert join[197] == "Rennala, Queen of the Full Moon"
+    assert join[510200] == "Malenia, Blade of Miquella"
+    # every joined name is non-empty, and every drop flag with a defeat flag but no healthbar
+    # entry is simply absent (not "" -- the caller falls through to lower waterfall layers)
+    assert all(v for v in join.values())
+    assert set(join) <= set(_brl.BOSS_REWARD_DEFEAT)
+
+
+def test_boss_names_join_feeds_describe_waterfall():
+    join = _boss_names_join()
+    flag = 510010
+    assert flag in join
+    assert ds.describe(flag, "map_lot", "m10_00_00_00", is_boss=True,
+                        boss_names=join) == join[flag]
+    # a hand override still wins over the join (layer 1 beats layer 2)
+    assert ds.describe(flag, "map_lot", "m10_00_00_00", is_boss=True, boss_names=join,
+                        overrides={flag: "Godrick"}) == "Godrick"
+
+
+def test_boss_names_join_two_phase_fights_need_the_hand_pin():
+    # 510070 (Hoarah Loux) and 510460 (Messmer) are the documented exceptions in
+    # location_descriptions.tsv: their reward flag's defeat-flag healthbar entry names only the
+    # FIRST phase of a 2-phase fight, so the join alone would mislabel the check. Guard the reason
+    # the hand pin exists: if BOSS_HEALTHBARS ever grows a correct phase-2 row for these, this test
+    # starts failing and the hand pin (+ this test) can be deleted.
+    join = _boss_names_join()
+    assert join[510070] == "Godfrey, First Elden Lord"       # NOT "Hoarah Loux, Warrior"
+    assert join[510460] == "Base Serpent Messmer"             # NOT "Messmer, the Impaler"
+
+
 def test_collision_ordinals():
     # three share a base, one is alone -> the three get 1..3 in flag order, the loner gets nothing
     rows = [("A :: Frag - around G", 2050437500),

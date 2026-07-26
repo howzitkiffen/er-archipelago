@@ -698,7 +698,19 @@ if _bad_pins:
         % (len(_bad_pins), _lines))
 print(f"location desc: multi-merchant shop rows guarded = {len(_MULTI_MERCHANT)} "
       f"(no single-seller hand pin permitted on any of them)")
-_BOSS_NAMES    = {}                                                # 2. TODO drop-flag -> boss name join
+def _boss_names_join():
+    """2. drop-flag -> boss name, via _BOSS_REWARD_DEFEAT (drop flag -> defeat flag) joined against
+    BOSS_HEALTHBARS (defeat flag -> ..., name). Both tables are datamined/auto-discovered (see their
+    module docstrings); a drop flag with no defeat-flag entry, or a defeat flag with no healthbar
+    name, is simply skipped -- those checks keep falling through to the lower waterfall layers."""
+    _out = {}
+    for _drop_fl, _defeat_fl in _BOSS_REWARD_DEFEAT.items():
+        _hb = BOSS_HEALTHBARS.get(_defeat_fl)
+        if _hb:
+            _out[_drop_fl] = _hb[3]
+    return _out
+
+_BOSS_NAMES    = _boss_names_join()                                # 2. drop-flag -> boss name join
 _SPOT_EN       = _load_flag_str_tsv("treasure_name_en.tsv")        # 3. curated place phrases (EN)
 _NEAREST_GRACE = _load_flag_str_tsv("nearest_grace.tsv")           # 4. per-check nearest grace (Windows)
 _TILE_GRACE    = _load_tile_str_tsv("tile_grace.tsv")              # 4b. tile -> grace name (Windows)
